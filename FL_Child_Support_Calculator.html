@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Florida Child Support Calculator</title>
+<style>
+:root{--ink:#14232b;--mut:#5b6b73;--bg:#f2f5f7;--card:#fff;--ac:#0f5b6b;--wn:#a8461f;--ln:#d5dde2}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:900px;margin:0 auto;padding:16px}h1,h2{font-family:Georgia,serif;margin:.2em 0}h1{font-size:26px}h2{font-size:19px;color:var(--ac)}
+.step{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:14px 16px;margin:12px 0}
+label{display:block;margin:8px 0 2px;font-weight:600;font-size:13px}input,select,textarea{width:100%;padding:7px;border:1px solid #9fb0b8;border-radius:5px;font:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.g2{grid-template-columns:1fr}}
+button{padding:8px 13px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:5px;font:inherit;cursor:pointer;margin:3px 3px 3px 0}button.o{background:#fff;color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}body.g .step{display:none}body.g .step.on{display:block}body:not(.g) .nav{display:none}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left}td.r,th.r{text-align:right}
+.fl{border-left:4px solid var(--wn);padding:4px 10px;margin:6px 0;background:#fbf1ec;font-size:13px}.big{font-size:22px;font-weight:700}.d{background:#fff3c4}.m{color:var(--mut);font-size:12px}
+.pa{border-left:8px solid #0f5b6b}.pb{border-left:8px solid #b7791f}.pb h2{color:#8a5a12}.prog{font-weight:700;margin:12px 0 0;padding:8px 12px;background:var(--ac);color:#fff;border-radius:6px}body:not(.g) #prog{display:none}.ver{font-weight:700;background:#fff;border:1px solid var(--ln);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}.stat{padding:8px 12px;border-radius:6px;margin:8px 0;font-size:13px;border:1px solid var(--ln)}#ft{display:none;position:fixed;left:0;right:0;bottom:0;background:#b3261e;color:#fff;padding:10px 14px;font-weight:700;font-size:14px;z-index:9;border-top:4px solid #ffd54a}body{padding-bottom:130px}#pr{display:none}@media print{body>*{display:none!important}#pr{display:block!important}}
+</style></head><body class="g"><main>
+<h1>Florida Child Support Calculator</h1>
+<p class="m">Section 61.30, Florida Statutes (2026 text, income shares). Mediation tool; not legal advice. Figures rely on party-supplied information.</p>
+<div id="ver" class="ver"></div><div id="stat" class="stat"></div><div id="upd" class="stat" style="display:none;background:#fff3d6"></div>
+<div class="bar"><b>Mode:</b><button class="o" onclick="mode(1)">Guided walkthrough</button><button class="o" onclick="mode(0)">Single page</button></div>
+<div id="prog" class="prog"></div><div id="steps"></div>
+<div class="bar nav"><button class="o" onclick="go(-1)">Back</button><button onclick="go(1)">Next</button><span id="sn" class="m"></span></div>
+</main><div id="ft"></div><div id="pr"></div>
+<script>
+const DATA=`190 211 213 216 218 220
+202 257 259 262 265 268
+213 302 305 309 312 315
+224 347 351 355 359 363
+235 365 397 402 406 410
+246 382 443 448 453 458
+258 400 489 495 500 505
+269 417 522 541 547 553
+280 435 544 588 594 600
+290 451 565 634 641 648
+300 467 584 659 688 695
+310 482 603 681 735 743
+320 498 623 702 765 790
+330 513 642 724 789 838
+340 529 662 746 813 869
+350 544 681 768 836 895
+360 560 701 790 860 920
+370 575 720 812 884 945
+380 591 740 833 907 971
+390 606 759 855 931 996
+400 622 779 877 955 1022
+410 638 798 900 979 1048
+421 654 818 923 1004 1074
+431 670 839 946 1029 1101
+442 686 859 968 1054 1128
+452 702 879 991 1079 1154
+463 718 899 1014 1104 1181
+473 734 919 1037 1129 1207
+484 751 940 1060 1154 1234
+494 767 960 1082 1179 1261
+505 783 980 1105 1204 1287
+515 799 1000 1128 1229 1314
+526 815 1020 1151 1254 1340
+536 831 1041 1174 1279 1367
+547 847 1061 1196 1304 1394
+557 864 1081 1219 1329 1420
+568 880 1101 1242 1354 1447
+578 896 1121 1265 1379 1473
+588 912 1141 1287 1403 1500
+597 927 1160 1308 1426 1524
+607 941 1178 1328 1448 1549
+616 956 1197 1349 1471 1573
+626 971 1215 1370 1494 1598
+635 986 1234 1391 1517 1622
+644 1001 1252 1412 1540 1647
+654 1016 1271 1433 1563 1671
+663 1031 1289 1453 1586 1695
+673 1045 1308 1474 1608 1720
+682 1060 1327 1495 1631 1744
+691 1075 1345 1516 1654 1769
+701 1090 1364 1537 1677 1793
+710 1105 1382 1558 1700 1818
+720 1120 1401 1579 1723 1842
+729 1135 1419 1599 1745 1867
+738 1149 1438 1620 1768 1891
+748 1164 1456 1641 1791 1915
+757 1179 1475 1662 1814 1940
+767 1194 1493 1683 1837 1964
+776 1208 1503 1702 1857 1987
+784 1221 1520 1721 1878 2009
+793 1234 1536 1740 1899 2031
+802 1248 1553 1759 1920 2053
+811 1261 1570 1778 1940 2075
+819 1275 1587 1797 1961 2097
+828 1288 1603 1816 1982 2119
+837 1302 1620 1835 2002 2141
+846 1315 1637 1854 2023 2163
+854 1329 1654 1873 2044 2185
+863 1342 1670 1892 2064 2207
+872 1355 1687 1911 2085 2229
+881 1369 1704 1930 2106 2251
+889 1382 1721 1949 2127 2273
+898 1396 1737 1968 2147 2295
+907 1409 1754 1987 2168 2317
+916 1423 1771 2006 2189 2339
+924 1436 1788 2024 2209 2361
+933 1450 1804 2043 2230 2384
+942 1463 1821 2062 2251 2406
+951 1477 1838 2081 2271 2428
+959 1490 1855 2100 2292 2450
+968 1503 1871 2119 2313 2472
+977 1517 1888 2138 2334 2494
+986 1530 1905 2157 2354 2516
+993 1542 1927 2174 2372 2535
+1000 1551 1939 2188 2387 2551
+1006 1561 1952 2202 2402 2567
+1013 1571 1964 2215 2417 2583
+1019 1580 1976 2229 2432 2599
+1025 1590 1988 2243 2447 2615
+1032 1599 2000 2256 2462 2631
+1038 1609 2012 2270 2477 2647
+1045 1619 2024 2283 2492 2663
+1051 1628 2037 2297 2507 2679
+1057 1638 2049 2311 2522 2695
+1064 1647 2061 2324 2537 2711
+1070 1657 2073 2338 2552 2727
+1077 1667 2085 2352 2567 2743
+1083 1676 2097 2365 2582 2759
+1089 1686 2109 2379 2597 2775
+1096 1695 2122 2393 2612 2791
+1102 1705 2134 2406 2627 2807
+1107 1713 2144 2418 2639 2820
+1111 1721 2155 2429 2651 2833
+1116 1729 2165 2440 2663 2847
+1121 1737 2175 2451 2676 2860
+1126 1746 2185 2462 2688 2874
+1131 1754 2196 2473 2700 2887
+1136 1762 2206 2484 2712 2900
+1141 1770 2216 2495 2724 2914
+1145 1778 2227 2506 2737 2927
+1150 1786 2237 2517 2749 2941
+1155 1795 2247 2529 2761 2954
+1160 1803 2258 2540 2773 2967
+1165 1811 2268 2551 2785 2981
+1170 1819 2278 2562 2798 2994
+1175 1827 2288 2573 2810 3008
+1179 1835 2299 2584 2822 3021
+1184 1843 2309 2595 2834 3034
+1189 1850 2317 2604 2845 3045
+1193 1856 2325 2613 2854 3055
+1196 1862 2332 2621 2863 3064
+1200 1868 2340 2630 2872 3074
+1204 1873 2347 2639 2882 3084
+1208 1879 2355 2647 2891 3094
+1212 1885 2362 2656 2900 3103
+1216 1891 2370 2664 2909 3113
+1220 1897 2378 2673 2919 3123
+1224 1903 2385 2681 2928 3133
+1228 1909 2393 2690 2937 3142
+1232 1915 2400 2698 2946 3152
+1235 1921 2408 2707 2956 3162
+1239 1927 2415 2716 2965 3172
+1243 1933 2423 2724 2974 3181
+1247 1939 2430 2733 2983 3191
+1251 1945 2438 2741 2993 3201
+1255 1951 2446 2750 3002 3211
+1259 1957 2453 2758 3011 3220
+1263 1963 2461 2767 3020 3230
+1267 1969 2468 2775 3030 3240
+1271 1975 2476 2784 3039 3250
+1274 1981 2483 2792 3048 3259
+1278 1987 2491 2801 3057 3269
+1282 1992 2498 2810 3067 3279
+1286 1998 2506 2818 3076 3289
+1290 2004 2513 2827 3085 3298
+1294 2010 2521 2835 3094 3308
+1298 2016 2529 2844 3104 3318
+1302 2022 2536 2852 3113 3328
+1306 2028 2544 2861 3122 3337
+1310 2034 2551 2869 3131 3347
+1313 2040 2559 2878 3141 3357
+1317 2046 2566 2887 3150 3367
+1321 2052 2574 2895 3159 3376
+1325 2058 2581 2904 3168 3386
+1329 2064 2589 2912 3178 3396
+1333 2070 2597 2921 3187 3406
+1337 2076 2604 2929 3196 3415
+1341 2082 2612 2938 3205 3425
+1345 2088 2619 2946 3215 3435
+1349 2094 2627 2955 3224 3445
+1352 2100 2634 2963 3233 3454
+1356 2106 2642 2972 3242 3464
+1360 2111 2649 2981 3252 3474
+1364 2117 2657 2989 3261 3484
+1368 2123 2664 2998 3270 3493
+1372 2129 2672 3006 3279 3503
+1376 2135 2680 3015 3289 3513
+1380 2141 2687 3023 3298 3523
+1384 2147 2695 3032 3307 3532
+1388 2153 2702 3040 3316 3542
+1391 2159 2710 3049 3326 3552
+1395 2165 2717 3058 3335 3562
+1399 2171 2725 3066 3344 3571
+1403 2177 2732 3075 3353 3581
+1407 2183 2740 3083 3363 3591
+1411 2189 2748 3092 3372 3601
+1415 2195 2755 3100 3381 3610
+1419 2201 2763 3109 3390 3620
+1422 2206 2767 3115 3396 3628
+1425 2210 2772 3121 3402 3634
+1427 2213 2776 3126 3408 3641
+1430 2217 2781 3132 3414 3647
+1432 2221 2786 3137 3420 3653
+1435 2225 2791 3143 3426 3659
+1437 2228 2795 3148 3432 3666`;
+const UPDATE_URL="";let MAN=null,CHK={s:"chk",out:""};const VER="2.0",VDATE="2026-12-10",STY=2026;
+const FP=["5.0% 7.5% 9.5% 11.0% 12.0% 12.5%","at least 20 percent of the overnights","multiply the amount by 1.5","plus or minus 5 percent","more than 55 percent","at least 15 percent or $50"];
+const WARN={off:"CAUTION: This calculator could not connect to the internet to check for the latest Florida statutes and guideline calculations. The information provided may be based on outdated law. Use with caution and verify against the current section 61.30, Florida Statutes, and Form 12.902(e) before relying on any figure.",unr:"CAUTION: The calculator is online but could not read the Florida Senate website to confirm the statute is current. The information provided may be based on outdated law. Use with caution and verify against section 61.30, Florida Statutes, before relying on any figure.",diff:"CAUTION: The statute text on the Florida Senate website could not be matched to this calculator's built-in schedule or rules, so the statute may have been amended. The figures may be outdated. Verify against section 61.30, Florida Statutes, before relying on them."};
+const S=DATA.trim().split("\n").map(r=>r.trim().split(/\s+/).map(Number)),PCT=[.05,.075,.095,.11,.12,.125];
+const D=[["tax","Federal income tax (actual, per filing status)"],["fica","FICA / self-employment tax"],["union","Mandatory union dues"],["ret","Mandatory retirement"],["hi","Own health insurance (exclude child's coverage)"],["ocs","Court-ordered support for other children, actually paid"],["alp","Court-ordered spousal support paid"]];
+const TXT=["case","lbl","nA","nB","why","over"],IDS=[...TXT,"kids","onA","ccA","ccB","hiA","hiB","ssA","ssB","pov","dev"];["A","B"].forEach(p=>{IDS.push(p+"_gross",p+"_imp");D.forEach(d=>IDS.push(p+"_"+d[0]))});
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),$$=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const f=(id,l,v)=>`<label for="${id}">${l}</label><input id="${id}" ${TXT.includes(id)?"":'type="number" step="any" '}value="${v??0}">`;
+const inc=p=>`<h2 id="h${p}">Parent ${p}: income and deductions (monthly)</h2><p class="m">Monthly figures from pay stubs, tax returns or the financial affidavit.</p>`+f(p+"_gross","Gross income, all sources. Include alimony received and Social Security paid to the child on this parent's record")+f(p+"_imp","Imputed income (only if voluntarily unemployed/underemployed)")+D.map(d=>f(p+"_"+d[0],d[1])).join("");
+$("steps").innerHTML=[
+`<h2>Case, parents and children</h2><p class="m">Names entered here carry through every step and the output.</p>${f("case","Case number (blank = timestamp name)","")}${f("lbl","Scenario label (optional)","")}<div class="g2">${f("nA","Parent A name (optional)","")}${f("nB","Parent B name (optional)","")}</div><label for="kids">Number of children in this calculation (1-6; the statutory schedule stops at six)</label><input id="kids" type="number" min="1" max="6" value="1">`,
+inc("A"),inc("B"),
+`<h2>Time-sharing</h2>${f("onA","Overnights per year with Parent A (of 365). Parent B is calculated.",365)}<p class="m">If each parent has at least 73 overnights (20%), the substantial time-sharing formula of 61.30(11)(b) applies. One schedule for all children; split or varying schedules are not supported.</p>`,
+`<h2>Add-ons and credits (monthly)</h2><div class="g2"><div>${f("ccA","Work-related child care paid by A")}${f("hiA","Child's health insurance cost paid by A (child's portion only)")}${f("ssA","Social Security paid to child on A's record (credit)")}</div><div>${f("ccB","Work-related child care paid by B")}${f("hiB","Child's health insurance cost paid by B")}${f("ssB","Social Security paid to child on B's record (credit)")}</div></div>${f("pov","Monthly federal poverty guideline, 1 person (2026: $15,960/yr = $1,330/mo; verify)",1330)}<p class="m">Uninsured medical/dental/prescription costs and extraordinary expenses are usually allocated by percentage in the agreement; use the deviation field only for a fixed monthly adjustment.</p>`,
+`<h2>Deviation and over-schedule basis</h2>${f("dev","Agreed adjustment to guideline amount, dollars per month (+ raises, - lowers)")}${f("why","Reason / findings for deviation","")}<label for="over">When combined net exceeds $10,000, carry forward:</label><select id="over"><option value="formula">Statutory formula (61.30(6)(b), potential court-ordered)</option><option value="capped">Capped at schedule maximum ($10,000 row)</option></select>`,
+`<h2>Results</h2><div id="res"></div><div class="bar"><button onclick="ex('csv')">Export CSV</button><button onclick="ex('doc')">Export Word (.doc)</button><button onclick="pdf()">Print / Save as PDF</button></div><h2>Scenarios (up to 3, saved on this device)</h2><div class="bar"><button class="o" onclick="sv(1)">Save as 1</button><button class="o" onclick="sv(2)">Save as 2</button><button class="o" onclick="sv(3)">Save as 3</button><button class="o" onclick="ld(1)">Load 1</button><button class="o" onclick="ld(2)">Load 2</button><button class="o" onclick="ld(3)">Load 3</button></div><div id="cmp"></div>`
+].map((h,i)=>`<section class="step${i?"":" on"}${i==1?" pa":i==2?" pb":""}">${h}</section>`).join("");
+let cur=0;const ST=[...document.querySelectorAll(".step")];
+function go(d){cur=Math.max(0,Math.min(ST.length-1,cur+d));ST.forEach((s,i)=>s.classList.toggle("on",i==cur));$("sn").textContent="";$("prog").textContent="Step "+(cur+1)+" of "+ST.length+": "+["Case, parents and children","Parent A income","Parent B income","Time-sharing","Add-ons and credits","Deviation and basis","Results and scenarios"][cur];scrollTo(0,0)}
+function mode(g){document.body.classList.toggle("g",!!g);go(0)}
+function inp(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=TXT.includes(i)?e.value:(parseFloat(e.value)||0)});return o}
+function sched(c,n){const k=n-1;if(c<800)return{amt:S[0][k],note:"Combined net income is below the $800 schedule minimum: the court sets support case by case (61.30(6)(a)); the $800 row is used only as a reference."};
+if(c>=10000){const b=S[S.length-1][k];return{amt:b,over:1,formula:b+PCT[k]*(c-10000)}}
+const x=(c-800)/50,i=Math.floor(x),t=x-i;if(!t)return{amt:S[i][k]};return{amt:S[i][k]+(S[i+1][k]-S[i][k])*t,note:`Combined net income falls between schedule rows ($${800+50*i} and $${850+50*i}); the amount is interpolated. Confirm local practice.`,lo:S[i][k],hi:S[i+1][k]}}
+function calc(o){const nm=[o.nA||"Parent A",o.nB||"Parent B"];const net=["A","B"].map(p=>o[p+"_gross"]+o[p+"_imp"]-D.reduce((s,d)=>s+o[p+"_"+d[0]],0));const comb=net[0]+net[1];if(comb<=0)return{err:"Enter income for at least one parent."};
+const sh=[net[0]/comb,net[1]/comb],n=Math.min(6,Math.max(1,Math.round(o.kids))),oA=Math.min(365,Math.max(0,Math.round(o.onA))),oB=365-oA,sub=oA>=73&&oB>=73,sc=sched(comb,n),T=o.ccA+o.ccB+o.hiA+o.hiB,add=sh[0]*(T)-(o.ccA+o.hiA);
+const sg=b=>sub?1.5*sh[0]*b*(oB/365)-1.5*sh[1]*b*(oA/365)+add:(oA<oB?sh[0]*b+add:-(sh[1]*b-add));
+const fin=b=>{const s=sg(b),py=s>=0?0:1,ab=Math.abs(s),ss=py?o.ssB:o.ssA,su=Math.min(ss,ab);let a=ab-su,low=0;const q=py?"B":"A";if(comb<800||net[py]<800){const cap=Math.max(0,.9*(net[py]-o.pov));if(cap<a){a=cap;low=1}}const g=o[q+"_gross"]+o[q+"_imp"];return{py,a,su,low,o55:g>0&&a>.55*g,base:b}};
+const cap=fin(sc.amt),frm=sc.over?fin(sc.formula):null,ch=sc.over&&o.over=="formula"?frm:cap,fa=ch.a+o.dev,pc=ch.a?o.dev/ch.a*100:0;
+return{nm,net,comb,sh,n,oA,oB,sub,sc,T,cap,frm,ch,fa:Math.max(0,fa),pc,find:Math.abs(pc)>5,o}}
+function view(r){if(r.err)return{h:`<div class="fl">${r.err}</div>`,L:[]};const{nm,net,o,ch}=r,L=[],R=(a,b)=>L.push([a,b]);
+R("Parent A / Parent B",nm.join(" / "));R("Net monthly income A",$$(net[0]));R("Net monthly income B",$$(net[1]));R("Combined net income",$$(r.comb));R("Income share A / B",(r.sh[0]*100).toFixed(2)+"% / "+(r.sh[1]*100).toFixed(2)+"%");R("Children",r.n);R("Overnights A / B",r.oA+" / "+r.oB);
+R("Method",r.sub?"Substantial time-sharing, 61.30(11)(b), x1.5":"Standard guideline (obligor has under 20% of overnights)");
+R(r.sc.over?"Basic obligation: capped (schedule max)":"Basic obligation (schedule)",$$(r.sc.amt));if(r.sc.over)R("Basic obligation: statutory formula (potential court-ordered)",$$(r.sc.formula));
+R("Child care + child health insurance (monthly total)",$$(r.T));R("Social Security credit applied",$$(ch.su));
+R(r.sc.over?"Guideline payment (capped)":"Guideline payment",$$(r.cap.a)+" paid by "+nm[r.cap.py]);if(r.frm)R("Guideline payment (statutory formula)",$$(r.frm.a)+" paid by "+nm[r.frm.py]);
+R("Adjustment / deviation",$$(o.dev)+" ("+r.pc.toFixed(1)+"%)");R("Payment used for agreement",$$(r.fa)+" per month, paid by "+nm[ch.py]);R("Within +/-5% of guideline",r.find?"No: written findings required":"Yes");
+const w=[];if(r.sc.note)w.push(r.sc.note);if(r.sc.over)w.push("Combined net income exceeds $10,000. The capped figure is the schedule maximum; the formula figure adds a percentage of the excess under 61.30(6)(b) and is what a court could order. Either may be adjusted by the court.");if(ch.low)w.push("Low-income limit applied: payment limited to 90% of the payer's net income above the poverty guideline (61.30(6)(a)).");if(ch.o55)w.push("Payment exceeds 55% of the payer's gross income, a statutory deviation factor (61.30(11)(a)9).");if(r.find)w.push("Deviation exceeds 5%: the order requires a written finding explaining why the guideline amount is unjust or inappropriate.");if(r.sub)w.push("Child care and health insurance are credited after the time-sharing formula, per 61.30(11)(b)5-6.");if(r.n>=1&&r.fa<=0)w.push("Calculated payment is $0; check credits and income inputs.");
+const m=c=>"$"+Math.round(c).toLocaleString("en-US"),sum=`Based on monthly net incomes of ${$$(net[0])} for ${esc(nm[0])} and ${$$(net[1])} for ${esc(nm[1])}, with ${r.n} child${r.n>1?"ren":""} and ${r.oA} and ${r.oB} annual overnights respectively, the guideline calculation under section 61.30, Florida Statutes (2026), produces monthly child support of ${$$(ch.a)} payable by ${esc(nm[ch.py])}${o.dev?", adjusted by "+$$(o.dev)+" to "+$$(r.fa)+(o.why?" ("+esc(o.why)+")":""):""}. Child care and health insurance costs are included as shown above. These figures rely on information provided by the parties and have not been independently verified.`;
+const h=`<table>${L.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${esc(x[1])}</td></tr>`).join("")}</table><p class="big">${$$(r.fa)}/mo, paid by ${esc(nm[ch.py])}</p>${w.map(x=>`<div class="fl">${esc(x)}</div>`).join("")}<p><b>Summary for agreement</b><br>${sum}</p><p class="m">Calculator v${VER}; schedule verified ${VD}. Currency check: ${esc(CHK.out||"pending")}</p><p class="m">Prepared ${new Date().toLocaleString()}. Case: ${esc(o.case||nm0())}. Mediation tool only; not legal advice. Schedule and formulas from 61.30(6), (11), Fla. Stat. (2026); verify against current law and Form 12.902(e) before filing.</p>`;return{h,L}}
+const mm=()=>MAN&&MAN.d||null,nv=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+function eff(){const m=mm();if(m&&m.status=="stop")return"stop";if(m&&m.status=="caution")return"mcaut";if(CHK.s=="diff")return"diff";if(CHK.s=="ok")return"ok";if(m&&(Date.now()-Date.parse(m.lastVerified))/864e5<=21&&+m.statuteYear>=STY)return"mok";return CHK.s}
+function wm(s){const m=mm();return s=="stop"?"STOP - DO NOT RELY ON THESE FIGURES: "+(m.message||"The publisher has withdrawn this version. Obtain the current version."):s=="mcaut"?"CAUTION: "+(m.message||"The publisher reports the law may have changed. Verify against section 61.30, Florida Statutes."):WARN[s]}
+async function man(){if(!UPDATE_URL)return;try{const c=new AbortController();setTimeout(()=>c.abort(),10000);const r=await fetch(UPDATE_URL+"?t="+Date.now(),{cache:"no-store",signal:c.signal});if(!r.ok)throw 0;MAN={d:await r.json()}}catch(e){MAN={fail:1}}show()}
+function show(){const s=eff(),m=mm(),old=(Date.now()-Date.parse(VDATE))/864e5>180,T={chk:["#eef3f5","Checking online for statute updates..."],ok:["#e3f4e6","Checked "+CHK.when+": the schedule and key rules match the "+CHK.y+" statute on flsenate.gov. Formula text beyond the schedule is spot-checked only."],off:["#fbeaea","Offline: could not check for statute updates."],unr:["#fff3d6","Online, but the statute website could not be read automatically; currency not confirmed."],diff:["#fbeaea","Statute text on flsenate.gov could not be matched to this copy."],stop:["#fbeaea","Publisher status: STOP."],mcaut:["#fff3d6","Publisher status: caution."],mok:["#e3f4e6","Confirmed by the update service: statute last verified "+(m&&m.lastVerified)+"."]}[s],w=wm(s),ft=$("ft"),st=$("stat");
+st.style.background=T[0];st.textContent=T[1];ft.style.display=w?"block":"none";ft.textContent=w?w+(old?" This copy was last verified over 6 months ago.":""):"";CHK.out=w||T[1];const u=$("upd");u.textContent="";u.style.display="none";if(m&&nv(m.latestVersion,VER)>0){u.textContent="A newer version ("+m.latestVersion+") is available. ";if(String(m.downloadUrl).startsWith("https://")){const a=document.createElement("a");a.href=m.downloadUrl;a.textContent="Download it";u.appendChild(a)}u.style.display="block"}upd()}
+async function chk(){man();if(!navigator.onLine){CHK.s="off";return show()}
+const tf=(u,o,ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal})};
+try{await tf("https://www.flsenate.gov/",{mode:"no-cors",cache:"no-store"},8000)}catch(e){CHK.s="off";return show()}
+const Y=new Date().getFullYear();for(const y of[Y,Y-1]){if(y<STY)break;try{const r=await tf("https://www.flsenate.gov/Laws/Statutes/"+y+"/61.30",{cache:"no-store"},15000);if(!r.ok)continue;const t=(await r.text()).replace(/<[^>]+>/g," ").replace(/&nbsp;|\s+/g," "),miss=S.reduce((n,w,i)=>n+(t.includes((800+50*i)+".00 "+w.join(" "))?0:1),0);CHK={s:miss==0&&FP.every(q=>t.includes(q))?"ok":"diff",y,when:new Date().toLocaleDateString()};return show()}catch(e){CHK.s="unr";return show()}}
+CHK.s="unr";show()}
+const ts=()=>new Date().toISOString().slice(0,19).replace(/[:T]/g,"-"),nm0=()=>ts();
+function upd(){["A","B"].forEach(p=>{const n=$("n"+p).value.trim();$("h"+p).textContent="Parent "+p+(n?" ("+n+")":"")+": income and deductions (monthly)"});$("res").innerHTML=view(calc(inp())).h;cmp()}
+document.addEventListener("input",upd);
+function dl(n,t,d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:t}));a.download=n;a.click()}
+function ex(k){const o=inp(),v=view(calc(o)),b=(o.case||"").replace(/[^\w-]/g,"_")||ts();if(k=="csv")dl(b+".csv","text/csv",[["Item","Value"],...v.L,...cmpRows().map(r=>r)].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"));else dl(b+".doc","application/msword",`<html><head><meta charset="utf-8"></head><body><h1>Florida Child Support Guidelines Calculation</h1>${v.h}</body></html>`)}
+function pdf(){$("pr").innerHTML="<h1>Florida Child Support Guidelines Calculation</h1>"+$("res").innerHTML;print()}
+function rd(){try{return JSON.parse(localStorage.getItem("flcs")||"{}")}catch(e){return window._m||{}}}
+function wr(x){try{localStorage.setItem("flcs",JSON.stringify(x))}catch(e){window._m=x}}
+function sv(i){const x=rd(),o=inp();o.lbl=o.lbl||(o.case||ts())+" scenario "+i;x[i]=o;wr(x);cmp()}
+function ld(i){const o=rd()[i];if(!o)return;IDS.forEach(k=>$(k).value=o[k]);upd()}
+function cmpRows(){const x=rd(),ks=[1,2,3].filter(i=>x[i]);if(!ks.length)return[];const rs=ks.map(i=>calc(x[i])),$m=v=>v.err?"n/a":v;
+return[["Scenario",...ks.map(i=>x[i].lbl)],["Net income A",...rs.map(r=>r.err||$$(r.net[0]))],["Net income B",...rs.map(r=>r.err||$$(r.net[1]))],["Combined net",...rs.map(r=>r.err||$$(r.comb))],["Children",...rs.map(r=>r.err||r.n)],["Overnights A",...rs.map(r=>r.err||r.oA)],["Basic obligation used",...rs.map(r=>r.err||$$(r.ch.base))],["Payer",...rs.map(r=>r.err||r.nm[r.ch.py])],["Payment used",...rs.map(r=>r.err||$$(r.fa))]]}
+function cmp(){const R=cmpRows();$("cmp").innerHTML=R.length?"<table>"+R.map((r,j)=>"<tr>"+r.map((c,i)=>i?`<${j?"td":"th"} class="${j&&i>1&&c!=r[1]?"d":""}">${esc(c)}</${j?"td":"th"}>`:`<th>${esc(c)}</th>`).join("")+"</tr>").join("")+'</table><p class="m">Highlighted cells differ from the first saved scenario. Saved in this browser on this device only.</p>':'<p class="m">No scenarios saved yet.</p>'}
+const VD=new Date(VDATE+"T12:00:00").toLocaleDateString("en-US",{dateStyle:"long"});$("ver").textContent="Version "+VER+"  |  Schedule: section 61.30, Fla. Stat. ("+STY+")  |  Last verified: "+VD;go(0);show();chk();
+</script></body></html>
